@@ -1,0 +1,20 @@
+# Build output
+course_system
+*.exe
+*.o
+*.obj
+*.out
+*.test
+build/
+
+# Editors and OS
+.vscode/
+.vs/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
+*.tar
