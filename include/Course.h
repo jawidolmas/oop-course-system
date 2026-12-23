@@ -3,8 +3,8 @@
  * Author : Jawid Olmas
  * Date   : 21.12.2026
  * Purpose: A course opened in the semester.
- *          This version: basic data, status, enroll and drop.
- *          Assessments, policy and grading come in the next PR.
+ *          Data, status flow, enroll/drop, assessments and policy.
+ *          Score entry and finalizing come in the next PR.
  */
 #ifndef COURSE_H
 #define COURSE_H
@@ -15,6 +15,8 @@
 
 class Student;     // forward declarations (teammates' classes)
 class Instructor;
+class Assessment;
+class GradingPolicy;
 
 enum class CourseStatus { Open, Grading, Finalized };
 
@@ -25,7 +27,9 @@ private:
     int credits;
     int capacity;                          // max number of students
     Instructor* instructor;                // not owned
+    std::vector<Assessment*> assessments;  // owned by Course
     std::vector<Enrollment*> enrollments;  // owned by Course
+    GradingPolicy* policy;                 // owned by Course
     CourseStatus status;
 
 public:
@@ -47,6 +51,9 @@ public:
     std::string getStatusName() const;
     std::size_t getEnrollmentCount() const;
     const std::vector<Enrollment*>& getEnrollments() const;
+    const std::vector<Assessment*>& getAssessments() const;
+    GradingPolicy* getPolicy() const;
+    double getTotalWeight() const;
     bool isFull() const;
 
     // Returns Enrollment of student, or nullptr if not enrolled.
@@ -60,6 +67,20 @@ public:
     // Removes student. Throws std::runtime_error if: course not Open
     // or student not enrolled.
     void drop(int studentID);
+
+    // Adds assessment (Course takes ownership on success).
+    // Throws std::runtime_error if: not Open or total weight would
+    // exceed 100. Throws std::invalid_argument if a is null.
+    // On exception the caller still owns a.
+    void addAssessment(Assessment* a);
+
+    // Replaces policy (Course takes ownership on success).
+    // Throws std::runtime_error if not Open. Null is invalid.
+    void setPolicy(GradingPolicy* p);
+
+    // Open -> Grading. Throws std::runtime_error if: not Open, no policy,
+    // or total weight is not exactly 100. Prepares score lists.
+    void startGrading();
 };
 
 #endif

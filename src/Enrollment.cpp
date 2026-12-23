@@ -5,7 +5,9 @@
  * Purpose: Implementation of Enrollment.
  */
 #include "Enrollment.h"
+#include "Assessment.h"   // needs getWeight(), contribution(), isPassing()
 #include <stdexcept>
+#include <cmath>
 
 // Unentered scores start as 0 (project rule).
 Enrollment::Enrollment(Student* student, std::size_t assessmentCount)
@@ -34,6 +36,29 @@ void Enrollment::setScore(std::size_t index, double score) {
     if (index >= scores.size())
         throw std::out_of_range("Invalid assessment index.");
     scores[index] = score;
+}
+
+void Enrollment::initScores(std::size_t count) {
+    scores.assign(count, 0.0);
+}
+
+double Enrollment::calculateAverage(const std::vector<Assessment*>& assessments) const {
+    if (assessments.size() != scores.size())
+        throw std::logic_error("Scores and assessments do not match.");
+    double sum = 0.0;
+    for (std::size_t i = 0; i < assessments.size(); ++i)
+        sum += assessments[i]->contribution(scores[i]);
+    if (sum > 100.0) sum = 100.0;
+    return std::round(sum * 100.0) / 100.0;   // 2 decimals
+}
+
+bool Enrollment::allPassing(const std::vector<Assessment*>& assessments) const {
+    if (assessments.size() != scores.size())
+        throw std::logic_error("Scores and assessments do not match.");
+    for (std::size_t i = 0; i < assessments.size(); ++i)
+        if (!assessments[i]->isPassing(scores[i]))
+            return false;
+    return true;
 }
 
 void Enrollment::setAverage(double avg) { average = avg; }
