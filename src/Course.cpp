@@ -2,8 +2,8 @@
  * File   : Course.cpp
  * Author : Jawid Olmas
  * Date   : 21.12.2026
- * Purpose: Implementation of Course (data, enroll, drop,
- *          assessments, policy, start grading).
+ * Purpose: Implementation of Course (data, enroll, drop, assessments,
+ *          policy, grading flow and grade list).
  */
 #include "Course.h"
 #include "Student.h"        // needs getUserID()
@@ -11,6 +11,7 @@
 #include "GradingPolicy.h"  // abstract class, virtual destructor
 #include <stdexcept>
 #include <cmath>
+#include <iomanip>
 
 Course::Course(int courseID, const std::string& name, int credits,
                int capacity, Instructor* instructor)
@@ -136,4 +137,63 @@ void Course::startGrading() {
     for (Enrollment* e : enrollments)
         e->initScores(assessments.size());
     status = CourseStatus::Grading;
+}
+
+void Course::enterScore(int studentID, std::size_t index, double score) {
+    if (status != CourseStatus::Grading)
+        throw std::runtime_error("Scores can be entered only in Grading status.");
+    Enrollment* e = findEnrollment(studentID);
+    if (e == nullptr)
+        throw std::runtime_error("Student is not enrolled in this course.");
+    if (index >= assessments.size())
+        throw std::out_of_range("Invalid assessment index.");
+    if (!assessments[index]->validateScore(score))
+        throw std::invalid_argument("Score is not valid for this assessment.");
+    e->setScore(index, score);
+}
+
+void Course::finalizeGrades() {
+    if (status != CourseStatus::Grading)
+        throw std::runtime_error("Finalize is possible only in Grading status.");
+
+    // Step 1: calculate everything. Nothing is changed yet.
+    std::vector<double> averages;
+    std::vector<std::string> letters;
+    for (Enrollment* e : enrollments) {
+        double avg = e->calculateAverage(assessments);
+        bool passed = e->allPassing(assessments);
+        averages.push_back(avg);
+        letters.push_back(policy->letterFor(avg, passed));
+    }
+
+    // Step 2: save results and close the course.
+    for (std::size_t i = 0; i < enrollments.size(); ++i) {
+        enrollments[i]->setAverage(averages[i]);
+        enrollments[i]->setLetterGrade(letters[i]);
+    }
+    status = CourseStatus::Finalized;
+}
+
+void Course::printGradeList(std::ostream& os) const {
+    os << courseID << " " << name << " (" << getStatusName() << ")\n";
+    os << std::left << std::setw(8) << "No" << std::setw(22) << "Name";
+    for (const Assessment* a : assessments)
+        os << std::setw(12) << a->getName();
+    os << std::setw(10) << "Average" << "Grade\n";
+
+    os << std::fixed << std::setprecision(2);
+    for (const Enrollment* e : enrollments) {
+        os << std::setw(8) << e->getStudent()->getUserID()
+           << std::setw(22) << e->getStudent()->getName();
+        // Scores exist only after grading starts.
+        bool hasScores = e->getScores().size() == assessments.size();
+        for (std::size_t i = 0; i < assessments.size(); ++i) {
+            if (hasScores) os << std::setw(12) << e->getScore(i);
+            else           os << std::setw(12) << "-";
+        }
+        if (status == CourseStatus::Finalized)
+            os << std::setw(10) << e->getAverage() << e->getLetterGrade() << "\n";
+        else
+            os << std::setw(10) << "-" << "-\n";
+    }
 }
