@@ -9,6 +9,7 @@
 #include "Department.h"
 #include "Course.h"
 #include "Input.h"
+#include "Menu.h"
 #include <iostream>
 #include <exception>
 
@@ -31,16 +32,16 @@ void Student::printProperties() const {
 
 // Displays the student menu
 void Student::showMenu(Department& dept) {
+    Menu studentMenu("Öğrenci Menüsü");
+    studentMenu.addOption("Dersleri listele");
+    studentMenu.addOption("Derse kaydol");
+    studentMenu.addOption("Dersi bırak");
+    studentMenu.addOption("Derslerimi ve notlarımı göster");
+    studentMenu.addOption("Oturumu kapat");
+
     while (true) {
-        int op = number<int>(
-            "\nÖğrenci Menüsü\n"
-            "1. Dersleri listele\n"
-            "2. Derse kaydol\n"
-            "3. Dersi bırak\n"
-            "4. Derslerimi ve notlarımı göster\n"
-            "5. Oturumu kapat\n"
-            "Seçiminiz: "
-        );
+        studentMenu.display();
+        int op = studentMenu.getChoice();
 
         try {
             if (op == 5)
@@ -68,9 +69,6 @@ void Student::showMenu(Department& dept) {
                      << dept.totalCredits(getUserID())
                      << "/" << maxCredits << '\n';
             }
-
-            else
-                cout << "Geçersiz seçim.\n";
         }
         catch (const ios_base::failure&) {
             throw;
