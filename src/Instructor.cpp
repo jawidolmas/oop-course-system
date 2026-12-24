@@ -34,23 +34,23 @@ string Instructor::getRole() const {
 
 // Displays instructor information
 void Instructor::printProperties() const {
-    cout << getID() << " " << getName() << " "
+    cout << getUserID() << " " << getName() << " "
          << title << '\n';
 }
 
 // Adds an assessment to the selected course
-static void addAssessment(Course* course) {
-    int type = number<int>("1 Sinav  2 Odev  3 Proje: ");
+static void promptAssessment(Course* course) {
+    int type = number<int>("1. Sınav  2. Ödev  3. Proje: ");
     string name = readText("Ad: ");
-    double weight = number<double>("Agirlik (%): ");
+    double weight = number<double>("Ağırlık (%): ");
     unique_ptr<Assessment> assessment;
 
     if (type == 1) {
-        double minimum = number<double>("Alt sinir: ");
+        double minimum = number<double>("Alt sınır: ");
         assessment = make_unique<Exam>(name, weight, minimum);
     }
     else if (type == 2) {
-        double maximum = number<double>("En yuksek puan: ");
+        double maximum = number<double>("En yüksek puan: ");
         assessment = make_unique<Homework>(name, weight, maximum);
     }
     else if (type == 3) {
@@ -58,7 +58,7 @@ static void addAssessment(Course* course) {
         assessment = make_unique<Project>(name, weight, bonusLimit);
     }
     else
-        throw invalid_argument("Gecersiz tur");
+        throw invalid_argument("Geçersiz tür.");
 
     // Transfer ownership only after the course accepts the assessment.
     course->addAssessment(assessment.get());
@@ -66,8 +66,8 @@ static void addAssessment(Course* course) {
 }
 
 // Sets the grading policy for the selected course
-static void setGradingPolicy(Course* course) {
-    int type = number<int>("1 Harf  2 YT/YZ: ");
+static void promptPolicy(Course* course) {
+    int type = number<int>("1. Harf notu  2. YT/YZ: ");
     unique_ptr<GradingPolicy> policy;
 
     if (type == 1)
@@ -75,7 +75,7 @@ static void setGradingPolicy(Course* course) {
     else if (type == 2)
         policy = make_unique<PassFailGrading>();
     else
-        throw invalid_argument("Gecersiz politika");
+        throw invalid_argument("Geçersiz politika.");
 
     course->setPolicy(policy.get());
     policy.release();
@@ -85,8 +85,16 @@ static void setGradingPolicy(Course* course) {
 void Instructor::showMenu(Department& dept) {
     while (true) {
         int op = number<int>(
-            "\n1 Derslerim  2 Degerlendirme ekle  3 Politika  4 Not girisini baslat"
-            "\n5 Not gir  6 Kesinlestir  7 Liste  8 Cikis\n> "
+            "\nÖğretim Elemanı Menüsü\n"
+            "1. Derslerimi göster\n"
+            "2. Değerlendirme ekle\n"
+            "3. Notlandırma politikasını değiştir\n"
+            "4. Not girişini başlat\n"
+            "5. Not gir\n"
+            "6. Notları kesinleştir\n"
+            "7. Not listesini göster\n"
+            "8. Oturumu kapat\n"
+            "Seçiminiz: "
         );
 
         try {
@@ -99,27 +107,32 @@ void Instructor::showMenu(Department& dept) {
             }
 
             if (op < 2 || op > 7)
-                throw invalid_argument("Gecersiz secim");
+                throw invalid_argument("Geçersiz seçim.");
 
-            int courseID = number<int>("Ders ID: ");
+            int courseID = number<int>("Ders kimliği: ");
             Course* course = dept.findCourse(courseID);
 
             // Only the assigned instructor can access the course.
             if (course->getInstructor() != this)
-                throw runtime_error("Bu ders size ait degil");
+                throw runtime_error("Bu ders size ait değil.");
 
             if (op == 2)
-                addAssessment(course);
+                promptAssessment(course);
             else if (op == 3)
-                setGradingPolicy(course);
+                promptPolicy(course);
             else if (op == 4)
                 course->startGrading();
             else if (op == 5) {
-                int studentID = number<int>("Ogrenci ID: ");
-                int index = number<int>("Degerlendirme sirasi (1, 2, ...): ");
+                int studentID = number<int>("Öğrenci numarası: ");
+                // Show the order of the assessments
+                const auto& items = course->getAssessments();
+                for (size_t i = 0; i < items.size(); i++)
+                    cout << i + 1 << ". " << items[i]->getName() << '\n';
+
+                int index = number<int>("Değerlendirme sırası: ");
 
                 if (index < 1)
-                    throw invalid_argument("Gecersiz sira");
+                    throw invalid_argument("Geçersiz sıra.");
 
                 // The menu starts at 1, but course indices start at 0.
                 double score = number<double>("Not: ");
@@ -132,7 +145,7 @@ void Instructor::showMenu(Department& dept) {
                 continue;
             }
 
-            cout << "Islem tamamlandi\n";
+            cout << "İşlem tamamlandı.\n";
         }
         catch (const ios_base::failure&) {
             throw;
