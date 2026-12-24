@@ -25,6 +25,15 @@ inline std::string readText(const std::string& prompt) {
     return line;
 }
 
+// Pads UTF-8 text to width; Turkish letters count as one column
+inline std::string padRight(const std::string& text, std::size_t width) {
+    std::size_t length = 0;
+    for (unsigned char ch : text)
+        if ((ch & 0xC0) != 0x80)
+            ++length;
+    return text + std::string(length < width ? width - length : 1, ' ');
+}
+
 // Reads and validates numeric input
 template<class T>
 T number(const std::string& prompt) {
@@ -36,6 +45,6 @@ T number(const std::string& prompt) {
         if ((in >> value) && !(in >> extra) && std::isfinite(value))
             return value;
 
-        std::cout << "Gecersiz sayi.\n";
+        std::cout << "Geçersiz sayı.\n";
     }
 }
