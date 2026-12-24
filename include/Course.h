@@ -3,12 +3,13 @@
  * Author : Jawid Olmas
  * Date   : 21.12.2026
  * Purpose: A course opened in the semester.
- *          Data, status flow, enroll/drop, assessments and policy.
- *          Score entry and finalizing come in the next PR.
+ *          Data, status flow, enroll/drop, assessments, policy,
+ *          score entry, finalizing and grade list.
  */
 #ifndef COURSE_H
 #define COURSE_H
 
+#include <iostream>
 #include <string>
 #include <vector>
 #include "Enrollment.h"
@@ -81,6 +82,19 @@ public:
     // Open -> Grading. Throws std::runtime_error if: not Open, no policy,
     // or total weight is not exactly 100. Prepares score lists.
     void startGrading();
+
+    // Saves one score (Grading status only). Throws std::runtime_error if:
+    // not Grading or student not enrolled. Throws std::out_of_range if
+    // index invalid. Throws std::invalid_argument if score is not valid
+    // for the assessment. Data unchanged on error.
+    void enterScore(int studentID, std::size_t index, double score);
+
+    // Grading -> Finalized. Calculates average and letter grade of every
+    // student. Throws std::runtime_error if not Grading.
+    void finalizeGrades();
+
+    // Prints scores, averages and letter grades of all students.
+    void printGradeList(std::ostream& os = std::cout) const;
 };
 
 #endif
