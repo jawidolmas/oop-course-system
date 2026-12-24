@@ -11,6 +11,7 @@
 #include "Student.h"
 #include "Course.h"
 #include "Enrollment.h"
+#include "Assessment.h"
 
 #include <iostream>
 #include <stdexcept>
@@ -34,19 +35,19 @@ Department::~Department() {
 // Add a new user
 void Department::addUser(User* u) {
     if (!u)
-        throw invalid_argument("Bos kullanici");
+        throw invalid_argument("Kullanıcı boş olamaz.");
 
     for (auto old : users) {
         if (old == u)
-            throw invalid_argument("Kayitli kullanici");
+            throw invalid_argument("Kullanıcı zaten kayıtlı.");
     }
 
     unique_ptr<User> guard(u);
 
     // Check for duplicate user IDs
     for (auto old : users) {
-        if (old->getID() == u->getID())
-            throw invalid_argument("Ayni kullanici ID");
+        if (old->getUserID() == u->getUserID())
+            throw invalid_argument("Bu kullanıcı kimliği kullanılıyor.");
     }
 
     users.push_back(u);
@@ -56,11 +57,11 @@ void Department::addUser(User* u) {
 // Add a new course
 void Department::addCourse(Course* c) {
     if (!c)
-        throw invalid_argument("Bos ders");
+        throw invalid_argument("Ders boş olamaz.");
 
     for (auto old : courses) {
         if (old == c)
-            throw invalid_argument("Kayitli ders");
+            throw invalid_argument("Ders zaten kayıtlı.");
     }
 
     unique_ptr<Course> guard(c);
@@ -68,7 +69,7 @@ void Department::addCourse(Course* c) {
     // Check for duplicate course IDs
     for (auto old : courses) {
         if (old->getCourseID() == c->getCourseID())
-            throw invalid_argument("Ayni ders ID");
+            throw invalid_argument("Bu ders kimliği kullanılıyor.");
     }
 
     courses.push_back(c);
@@ -82,7 +83,7 @@ User* Department::login(string user, string pass) const {
             return u;
     }
 
-    throw runtime_error("Kullanici adi veya sifre hatali");
+    throw runtime_error("Kullanıcı adı veya şifre hatalı.");
 }
 
 // Find a course by its ID
@@ -92,7 +93,7 @@ Course* Department::findCourse(int id) const {
             return c;
     }
 
-    throw runtime_error("Ders bulunamadi");
+    throw runtime_error("Ders bulunamadı.");
 }
 
 // Calculate total credits of a student
@@ -110,17 +111,20 @@ int Department::totalCredits(int id) const {
 // Enroll a student in a course
 void Department::enroll(Student* s, int id) {
     if (!s)
-        throw invalid_argument("Ogrenci yok");
+        throw invalid_argument("Öğrenci bulunamadı.");
 
     Course* c = findCourse(id);
 
     // Check the student's credit limit
-    int currentCredits = totalCredits(s->getID());
+    int currentCredits = totalCredits(s->getUserID());
 
     if (c->getCredits() > s->getMaxCredits() - currentCredits)
-        throw runtime_error("Kredi siniri asildi");
+        throw runtime_error("Kredi sınırı aşıldı.");
 
     c->enroll(s);
+
+    cout << c->getCourseID() << " " << c->getName() << " ("
+         << c->getCredits() << " kredi) dersine kaydoldunuz.\n";
 }
 
 // Display all courses or instructor's own courses
@@ -157,7 +161,7 @@ void Department::showResults(int id) const {
             const vector<double>& scores = e->getScores();
 
             for (size_t i = 0; i < scores.size(); i++) {
-                cout << "Not " << i + 1
+                cout << c->getAssessments()[i]->getName()
                      << ": " << scores[i] << '\n';
             }
 
@@ -170,13 +174,13 @@ void Department::showResults(int id) const {
                      << e->getLetterGrade() << '\n';
             }
             else {
-                cout << "Notlar henuz kesinlesmedi.\n";
+                cout << "Notlar henüz kesinleşmedi.\n";
             }
         }
     }
 
     if (!found)
-        cout << "Kayitli ders bulunamadi.\n";
+        cout << "Kayıtlı ders bulunamadı.\n";
 
     cout << "Toplam kredi: " << totalCredits(id) << '\n';
 }
