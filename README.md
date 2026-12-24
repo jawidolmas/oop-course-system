@@ -22,20 +22,14 @@ On Windows with MinGW, use `mingw32-make`.
 
 ## Team
 
-| Member | Classes | Branch |
-|---|---|---|
-| Jawid Olmas (leader) | Department, menus, exceptions, main | `ja/core` |
-| Member 2 | User, Student, Instructor, Course, Enrollment | `m2/users-courses` |
-| Member 3 | Assessment, Exam, Homework, Project, GradingPolicy, LetterGrading, PassFailGrading | `m3/grading` |
+| Member | Classes |
+|---|---|
+| Jawid Olmas (leader) | Course, Enrollment, Assessment, Exam, Homework, Project, GradingPolicy, LetterGrading, PassFailGrading |
+| Reihaneh Khakpour Samartouei | User, Student, Instructor, Department, main |
 
-## Workflow
+## Design pattern
 
-1. Update main: `git switch main && git pull`
-2. Switch to your branch and merge main: `git merge main`
-3. Commit small changes, then push your branch.
-4. Open a pull request into `main`.
-5. Both other members review and approve.
-6. Leader merges. Never push code directly to `main`.
+Strategy: `Course` uses a `GradingPolicy` (`LetterGrading` or `PassFailGrading`).
 
 ## Code rules
 
