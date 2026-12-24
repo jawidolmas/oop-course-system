@@ -24,7 +24,7 @@ const std::vector<double>& Enrollment::getScores() const { return scores; }
 
 double Enrollment::getScore(std::size_t index) const {
     if (index >= scores.size())
-        throw std::out_of_range("Invalid assessment index.");
+        throw std::out_of_range("Geçersiz değerlendirme sırası.");
     return scores[index];
 }
 
@@ -34,7 +34,7 @@ const std::string& Enrollment::getLetterGrade() const { return letterGrade; }
 
 void Enrollment::setScore(std::size_t index, double score) {
     if (index >= scores.size())
-        throw std::out_of_range("Invalid assessment index.");
+        throw std::out_of_range("Geçersiz değerlendirme sırası.");
     scores[index] = score;
 }
 
@@ -44,7 +44,7 @@ void Enrollment::initScores(std::size_t count) {
 
 double Enrollment::calculateAverage(const std::vector<Assessment*>& assessments) const {
     if (assessments.size() != scores.size())
-        throw std::logic_error("Scores and assessments do not match.");
+        throw std::logic_error("Notlar ile değerlendirmeler uyuşmuyor.");
     double sum = 0.0;
     for (std::size_t i = 0; i < assessments.size(); ++i)
         sum += assessments[i]->contribution(scores[i]);
@@ -54,7 +54,7 @@ double Enrollment::calculateAverage(const std::vector<Assessment*>& assessments)
 
 bool Enrollment::allPassing(const std::vector<Assessment*>& assessments) const {
     if (assessments.size() != scores.size())
-        throw std::logic_error("Scores and assessments do not match.");
+        throw std::logic_error("Notlar ile değerlendirmeler uyuşmuyor.");
     for (std::size_t i = 0; i < assessments.size(); ++i)
         if (!assessments[i]->isPassing(scores[i]))
             return false;
