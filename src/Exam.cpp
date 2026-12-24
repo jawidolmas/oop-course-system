@@ -11,7 +11,7 @@
 Exam::Exam(const std::string& name, double weight, double minScore)
     : Assessment(name, weight), minScore(minScore) {
     if (!(minScore >= 0 && minScore <= 100))
-        throw std::invalid_argument("Alt sinir 0-100 arasinda olmali.");
+        throw std::invalid_argument("Alt sınır 0-100 arasında olmalı.");
 }
 
 double Exam::getMaxScore() const { return 100; }
