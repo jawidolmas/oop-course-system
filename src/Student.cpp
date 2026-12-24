@@ -25,7 +25,7 @@ string Student::getRole() const {
 
 // Displays student information
 void Student::printProperties() const {
-    cout << getID() << " " << getName() << " "
+    cout << getUserID() << " " << getName() << " | En fazla kredi: "
          << maxCredits << '\n';
 }
 
@@ -33,7 +33,13 @@ void Student::printProperties() const {
 void Student::showMenu(Department& dept) {
     while (true) {
         int op = number<int>(
-            "\n1 Dersler  2 Kaydol  3 Birak  4 Notlarim  5 Cikis\n> "
+            "\nÖğrenci Menüsü\n"
+            "1. Dersleri listele\n"
+            "2. Derse kaydol\n"
+            "3. Dersi bırak\n"
+            "4. Derslerimi ve notlarımı göster\n"
+            "5. Oturumu kapat\n"
+            "Seçiminiz: "
         );
 
         try {
@@ -44,25 +50,27 @@ void Student::showMenu(Department& dept) {
                 dept.listCourses();
 
             else if (op == 4)
-                dept.showResults(getID());
+                dept.showResults(getUserID());
 
             else if (op == 2 || op == 3) {
-                int id = number<int>("Ders ID: ");
+                int id = number<int>("Ders kimliği: ");
 
                 // Enroll in or drop a course
                 if (op == 2)
                     dept.enroll(this, id);
-                else
-                    dept.findCourse(id)->drop(getID());
+                else {
+                    dept.findCourse(id)->drop(getUserID());
+                    cout << "Ders bırakıldı.\n";
+                }
 
                 // Display total credits
                 cout << "Toplam kredi: "
-                     << dept.totalCredits(getID())
+                     << dept.totalCredits(getUserID())
                      << "/" << maxCredits << '\n';
             }
 
             else
-                cout << "Gecersiz secim\n";
+                cout << "Geçersiz seçim.\n";
         }
         catch (const ios_base::failure&) {
             throw;
