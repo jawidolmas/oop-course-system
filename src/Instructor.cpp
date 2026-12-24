@@ -9,6 +9,7 @@
 #include "Department.h"
 #include "Course.h"
 #include "Input.h"
+#include "Menu.h"
 #include "Assessment.h"
 #include "Exam.h"
 #include "Homework.h"
@@ -83,19 +84,19 @@ static void promptPolicy(Course* course) {
 
 // Displays the instructor menu
 void Instructor::showMenu(Department& dept) {
+    Menu instructorMenu("Öğretim Elemanı Menüsü");
+    instructorMenu.addOption("Derslerimi göster");
+    instructorMenu.addOption("Değerlendirme ekle");
+    instructorMenu.addOption("Notlandırma politikasını değiştir");
+    instructorMenu.addOption("Not girişini başlat");
+    instructorMenu.addOption("Not gir");
+    instructorMenu.addOption("Notları kesinleştir");
+    instructorMenu.addOption("Not listesini göster");
+    instructorMenu.addOption("Oturumu kapat");
+
     while (true) {
-        int op = number<int>(
-            "\nÖğretim Elemanı Menüsü\n"
-            "1. Derslerimi göster\n"
-            "2. Değerlendirme ekle\n"
-            "3. Notlandırma politikasını değiştir\n"
-            "4. Not girişini başlat\n"
-            "5. Not gir\n"
-            "6. Notları kesinleştir\n"
-            "7. Not listesini göster\n"
-            "8. Oturumu kapat\n"
-            "Seçiminiz: "
-        );
+        instructorMenu.display();
+        int op = instructorMenu.getChoice();
 
         try {
             if (op == 8)
@@ -105,9 +106,6 @@ void Instructor::showMenu(Department& dept) {
                 dept.listCourses(this);
                 continue;
             }
-
-            if (op < 2 || op > 7)
-                throw invalid_argument("Geçersiz seçim.");
 
             int courseID = number<int>("Ders kimliği: ");
             Course* course = dept.findCourse(courseID);

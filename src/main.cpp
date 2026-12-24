@@ -17,6 +17,7 @@
 #include "LetterGrading.h"
 #include "PassFailGrading.h"
 #include "Input.h"
+#include "Menu.h"
 
 #include <iostream>
 #include <cstdlib>
@@ -121,14 +122,15 @@ int main() {
     seed(dept);
 
     // Main menu
+    Menu mainMenu("Ana Menü");
+    mainMenu.addOption("Giriş yap");
+    mainMenu.addOption("Dersleri listele");
+    mainMenu.addOption("Çıkış");
+
     while (true) {
         try {
-            cout << "\nAna Menü\n";
-            cout << "1. Giriş yap\n";
-            cout << "2. Dersleri listele\n";
-            cout << "3. Çıkış\n";
-
-            int op = number<int>("Seçiminiz: ");
+            mainMenu.display();
+            int op = mainMenu.getChoice();
 
             if (op == 1) {
                 // User login
@@ -155,10 +157,6 @@ int main() {
             else if (op == 3) {
                 cout << "Program kapatılıyor.\n";
                 return 0;
-            }
-
-            else {
-                cout << "Geçersiz seçim.\n";
             }
         }
         catch (const ios_base::failure&) {
