@@ -12,6 +12,8 @@
 #include <stdexcept>
 #include <cmath>
 #include <iomanip>
+#include <algorithm>
+#include "Input.h"         // needs padRight()
 
 Course::Course(int courseID, const std::string& name, int credits,
                int capacity, Instructor* instructor)
@@ -19,9 +21,9 @@ Course::Course(int courseID, const std::string& name, int credits,
       capacity(capacity), instructor(instructor),
       policy(nullptr), status(CourseStatus::Open) {
     if (credits <= 0)
-        throw std::invalid_argument("Credits must be positive.");
+        throw std::invalid_argument("Kredi pozitif olmalı.");
     if (capacity <= 0)
-        throw std::invalid_argument("Capacity must be positive.");
+        throw std::invalid_argument("Kontenjan pozitif olmalı.");
 }
 
 // Course owns enrollments, assessments and policy.
@@ -42,11 +44,11 @@ CourseStatus Course::getStatus() const { return status; }
 
 std::string Course::getStatusName() const {
     switch (status) {
-        case CourseStatus::Open:      return "Open";
-        case CourseStatus::Grading:   return "Grading";
-        case CourseStatus::Finalized: return "Finalized";
+        case CourseStatus::Open:      return "Açık";
+        case CourseStatus::Grading:   return "Not girişi";
+        case CourseStatus::Finalized: return "Kesinleşti";
     }
-    return "Unknown";
+    return "Bilinmiyor";
 }
 
 std::size_t Course::getEnrollmentCount() const { return enrollments.size(); }
@@ -81,13 +83,13 @@ Enrollment* Course::findEnrollment(int studentID) const {
 
 void Course::enroll(Student* s) {
     if (s == nullptr)
-        throw std::invalid_argument("Student is null.");
+        throw std::invalid_argument("Öğrenci bulunamadı.");
     if (status != CourseStatus::Open)
-        throw std::runtime_error("Course is not open for enrollment.");
+        throw std::runtime_error("Ders kayda açık değil.");
     if (findEnrollment(s->getUserID()) != nullptr)
-        throw std::runtime_error("Student is already enrolled.");
+        throw std::runtime_error("Öğrenci bu derse zaten kayıtlı.");
     if (isFull())
-        throw std::runtime_error("Course is full.");
+        throw std::runtime_error("Ders kontenjanı dolu.");
 
     // No assessments exist yet, so the score list starts empty.
     enrollments.push_back(new Enrollment(s, 0));
@@ -95,7 +97,7 @@ void Course::enroll(Student* s) {
 
 void Course::drop(int studentID) {
     if (status != CourseStatus::Open)
-        throw std::runtime_error("Course is not open. Cannot drop.");
+        throw std::runtime_error("Ders açık değil, ders bırakılamaz.");
     for (std::size_t i = 0; i < enrollments.size(); ++i) {
         if (enrollments[i]->getStudent()->getUserID() == studentID) {
             delete enrollments[i];
@@ -103,35 +105,35 @@ void Course::drop(int studentID) {
             return;
         }
     }
-    throw std::runtime_error("Student is not enrolled in this course.");
+    throw std::runtime_error("Öğrenci bu derse kayıtlı değil.");
 }
 
 void Course::addAssessment(Assessment* a) {
     if (a == nullptr)
-        throw std::invalid_argument("Assessment is null.");
+        throw std::invalid_argument("Değerlendirme bulunamadı.");
     if (status != CourseStatus::Open)
-        throw std::runtime_error("Course is not open. Cannot add assessment.");
+        throw std::runtime_error("Ders açık değil, değerlendirme eklenemez.");
     if (getTotalWeight() + a->getWeight() > 100.0 + 1e-9)
-        throw std::runtime_error("Total weight cannot exceed 100.");
+        throw std::runtime_error("Toplam ağırlık 100'ü aşamaz.");
     assessments.push_back(a);
 }
 
 void Course::setPolicy(GradingPolicy* p) {
     if (p == nullptr)
-        throw std::invalid_argument("Policy is null.");
+        throw std::invalid_argument("Notlandırma politikası bulunamadı.");
     if (status != CourseStatus::Open)
-        throw std::runtime_error("Course is not open. Cannot change policy.");
+        throw std::runtime_error("Ders açık değil, politika değiştirilemez.");
     delete policy;      // old policy (if any)
     policy = p;
 }
 
 void Course::startGrading() {
     if (status != CourseStatus::Open)
-        throw std::runtime_error("Grading can start only from Open status.");
+        throw std::runtime_error("Not girişi yalnızca açık derste başlatılabilir.");
     if (policy == nullptr)
-        throw std::runtime_error("Course has no grading policy.");
+        throw std::runtime_error("Dersin notlandırma politikası yok.");
     if (std::fabs(getTotalWeight() - 100.0) > 1e-9)
-        throw std::runtime_error("Total weight must be exactly 100.");
+        throw std::runtime_error("Toplam ağırlık tam 100 olmalı.");
 
     // Each student gets one score slot per assessment.
     for (Enrollment* e : enrollments)
@@ -141,20 +143,20 @@ void Course::startGrading() {
 
 void Course::enterScore(int studentID, std::size_t index, double score) {
     if (status != CourseStatus::Grading)
-        throw std::runtime_error("Scores can be entered only in Grading status.");
+        throw std::runtime_error("Not yalnızca not girişi aşamasında girilebilir.");
     Enrollment* e = findEnrollment(studentID);
     if (e == nullptr)
-        throw std::runtime_error("Student is not enrolled in this course.");
+        throw std::runtime_error("Öğrenci bu derse kayıtlı değil.");
     if (index >= assessments.size())
-        throw std::out_of_range("Invalid assessment index.");
+        throw std::out_of_range("Geçersiz değerlendirme sırası.");
     if (!assessments[index]->validateScore(score))
-        throw std::invalid_argument("Score is not valid for this assessment.");
+        throw std::invalid_argument("Bu değerlendirme için geçersiz not.");
     e->setScore(index, score);
 }
 
 void Course::finalizeGrades() {
     if (status != CourseStatus::Grading)
-        throw std::runtime_error("Finalize is possible only in Grading status.");
+        throw std::runtime_error("Notlar yalnızca not girişi aşamasında kesinleştirilebilir.");
 
     // Step 1: calculate everything. Nothing is changed yet.
     std::vector<double> averages;
@@ -176,20 +178,22 @@ void Course::finalizeGrades() {
 
 void Course::printGradeList(std::ostream& os) const {
     os << courseID << " " << name << " (" << getStatusName() << ")\n";
-    os << std::left << std::setw(8) << "No" << std::setw(22) << "Name";
+    os << std::left << std::setw(8) << "No" << padRight("Ad Soyad", 22);
     for (const Assessment* a : assessments)
-        os << std::setw(12) << a->getName();
-    os << std::setw(10) << "Average" << "Grade\n";
+        os << padRight(a->getName(), std::max<std::size_t>(12, a->getName().size() + 2));
+    os << std::setw(10) << "Ortalama" << "Harf\n";
 
     os << std::fixed << std::setprecision(2);
     for (const Enrollment* e : enrollments) {
         os << std::setw(8) << e->getStudent()->getUserID()
-           << std::setw(22) << e->getStudent()->getName();
+           << padRight(e->getStudent()->getName(), 22);
         // Scores exist only after grading starts.
         bool hasScores = e->getScores().size() == assessments.size();
         for (std::size_t i = 0; i < assessments.size(); ++i) {
-            if (hasScores) os << std::setw(12) << e->getScore(i);
-            else           os << std::setw(12) << "-";
+            const int width = static_cast<int>(
+                std::max<std::size_t>(12, assessments[i]->getName().size() + 2));
+            if (hasScores) os << std::setw(width) << e->getScore(i);
+            else           os << std::setw(width) << "-";
         }
         if (status == CourseStatus::Finalized)
             os << std::setw(10) << e->getAverage() << e->getLetterGrade() << "\n";
