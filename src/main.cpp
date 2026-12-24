@@ -19,6 +19,7 @@
 #include "Input.h"
 
 #include <iostream>
+#include <cstdlib>
 #include <string>
 #include <exception>
 
@@ -29,46 +30,39 @@ void seed(Department& dept) {
 
     // Create instructors
     Instructor* a = new Instructor(
-        1, "Ayse Demir", "h1", "1234", "Dr."
+        1, "Mehmet Yılmaz", "myilmaz", "12345", "Dr."
     );
 
     dept.addUser(a);
 
     Instructor* b = new Instructor(
-        2, "Can Kaya", "h2", "1234", "Prof."
+        2, "Can Kaya", "ckaya", "12345", "Prof."
     );
 
     dept.addUser(b);
 
-    // Create students
-    string names[] = {
-        "Ali Kaya",
-        "Ece Can",
-        "Deniz Ak",
-        "Arda Oz",
-        "Elif Yil"
+    // Create students (name, username)
+    const string students[][2] = {
+        {"Ali Kaya", "akaya"},
+        {"Ayşe Demir", "ademir"},
+        {"Ece Can", "ecan"},
+        {"Deniz Ak", "dak"},
+        {"Elif Yıl", "eyil"}
     };
 
     for (int i = 0; i < 5; i++) {
-        int maxCredits = 30;
-
         // Lower credit limit for testing
-        if (i == 4)
-            maxCredits = 5;
+        int maxCredits = (i == 4) ? 5 : 30;
 
         dept.addUser(new Student(
-            1001 + i,
-            names[i],
-            "s" + to_string(i + 1),
-            "1234",
-            maxCredits
+            1001 + i, students[i][0], students[i][1], "12345", maxCredits
         ));
     }
 
     // Create courses
     string courses[] = {
-        "OOP",
-        "Veri Yapilari",
+        "Nesne Tabanlı Programlama I",
+        "Veri Yapıları",
         "Matematik",
         "Fizik"
     };
@@ -109,7 +103,7 @@ void seed(Department& dept) {
         if (i == 2)
             c->addAssessment(new Project("Proje", 20, 10));
         else
-            c->addAssessment(new Homework("Odev", 20, 10));
+            c->addAssessment(new Homework("Ödev", 20, 10));
 
         c->addAssessment(new Exam("Final", 50, 40));
     }
@@ -117,30 +111,38 @@ void seed(Department& dept) {
 
 int main() {
 
-    Department dept("Bilgisayar Muhendisligi");
+#ifdef _WIN32
+    // UTF-8 console, so Turkish letters show correctly
+    system("chcp 65001 > nul");
+#endif
+
+    Department dept("Bilgisayar Mühendisliği");
 
     seed(dept);
 
     // Main menu
     while (true) {
         try {
-            cout << "\n===== ANA MENU =====\n";
-            cout << "1. Giris yap\n";
+            cout << "\nAna Menü\n";
+            cout << "1. Giriş yap\n";
             cout << "2. Dersleri listele\n";
-            cout << "3. Cikis\n";
+            cout << "3. Çıkış\n";
 
-            int op = number<int>("Seciminiz: ");
+            int op = number<int>("Seçiminiz: ");
 
             if (op == 1) {
                 // User login
-                string user = readText("Kullanici adi: ");
-                string pass = readText("Sifre: ");
+                string user = readText("Kullanıcı adını giriniz: ");
+                string pass = readText("Şifreyi giriniz: ");
 
                 User* u = dept.login(user, pass);
 
-                cout << "Hos geldiniz, "
+                cout << "Hoş geldiniz, "
                      << u->getName()
-                     << " (" << u->getRole() << ")\n";
+                     << " (" << (u->getRole() == "Student" ? "Öğrenci" : "Öğretim Elemanı")
+                     << ")\n";
+
+                u->printProperties();
 
                 // Display the appropriate user menu
                 u->showMenu(dept);
@@ -151,12 +153,12 @@ int main() {
             }
 
             else if (op == 3) {
-                cout << "Program kapatiliyor.\n";
+                cout << "Program kapatılıyor.\n";
                 return 0;
             }
 
             else {
-                cout << "Gecersiz secim.\n";
+                cout << "Geçersiz seçim.\n";
             }
         }
         catch (const ios_base::failure&) {
