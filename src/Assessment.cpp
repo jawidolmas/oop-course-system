@@ -12,7 +12,7 @@ Assessment::Assessment(const std::string& name, double weight)
     : name(name), weight(weight) {
     // Written this way so that NaN is rejected too.
     if (!(weight > 0 && weight <= 100))
-        throw std::invalid_argument("Agirlik 0-100 arasinda olmali.");
+        throw std::invalid_argument("Ağırlık 0'dan büyük, en fazla 100 olmalı.");
 }
 
 Assessment::~Assessment() = default;
