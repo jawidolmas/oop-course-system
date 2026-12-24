@@ -11,7 +11,7 @@
 Homework::Homework(const std::string& name, double weight, double maxScore)
     : Assessment(name, weight), maxScore(maxScore) {
     if (!(maxScore > 0))
-        throw std::invalid_argument("En yuksek puan pozitif olmali.");
+        throw std::invalid_argument("En yüksek puan pozitif olmalı.");
 }
 
 double Homework::getMaxScore() const { return maxScore; }
