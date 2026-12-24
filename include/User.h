@@ -14,6 +14,9 @@ public:
     User(int id, std::string name, std::string username, std::string password);
     virtual ~User();
     int getID() const;
+int getUserID() const {
+    return getID();
+}
     std::string getName() const;
     bool checkAccount(std::string user, std::string pass) const;
     virtual std::string getRole() const = 0;
