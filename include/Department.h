@@ -4,7 +4,6 @@
  * Date    : 24.12.2026
  * Purpose : Declaration of the Department class for managing
  *           users, courses and student enrollments.
- * Source  : ChatGPT-assisted implementation.
  */
 
 #pragma once

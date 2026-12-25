@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: YT / YZ grading.
- * Source : Claude-assisted implementation.
  */
 #pragma once
 #include "GradingPolicy.h"

@@ -3,7 +3,6 @@
  * Author  : Reihaneh Khakpour Samartouei
  * Date    : 24.12.2026
  * Purpose : Testing login, course enrollment and credit limits.
- * Source  : ChatGPT-assisted implementation.
  */
 
 #include "Department.h"

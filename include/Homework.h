@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Homework graded out of maxScore.
- * Source : Claude-assisted implementation.
  */
 #pragma once
 #include "Assessment.h"

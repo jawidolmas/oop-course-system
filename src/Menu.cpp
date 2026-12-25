@@ -3,7 +3,6 @@
  * Author  : Reihaneh Khakpour Samartouei
  * Date    : 24.12.2026
  * Purpose : Displaying menu options and reading a valid choice.
- * Source  : ChatGPT-assisted implementation.
  */
 
 #include "Menu.h"

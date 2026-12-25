@@ -3,7 +3,7 @@
  * Author  : Reihaneh Khakpour Samartouei
  * Date    : 24.12.2026
  * Purpose : Creating sample data and managing the main menu.
- * Source  : ChatGPT-assisted implementation.
+ *  
  */
 
 #include "Department.h"

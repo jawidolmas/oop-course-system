@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Project graded out of 100 with optional bonus.
- * Source : Claude-assisted implementation.
  */
 #pragma once
 #include "Assessment.h"

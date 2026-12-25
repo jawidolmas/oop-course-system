@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Implementation of PassFailGrading.
- * Source : Claude-assisted implementation.
  */
 #include "PassFailGrading.h"
 

@@ -3,7 +3,6 @@
  * Author  : Reihaneh Khakpour Samartouei
  * Date    : 24.12.2026
  * Purpose : Declaration of a reusable console menu.
- * Source  : ChatGPT-assisted implementation.
  */
 
 #pragma once

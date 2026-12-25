@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Implementation of Project.
- * Source : Claude-assisted implementation.
  */
 #include "Project.h"
 #include <stdexcept>

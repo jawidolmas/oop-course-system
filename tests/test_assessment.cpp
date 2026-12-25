@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Test of Assessment, Exam, Homework, Project.
- * Source : Claude-assisted implementation.
  */
 #include "Exam.h"
 #include "Homework.h"

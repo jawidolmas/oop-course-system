@@ -4,7 +4,6 @@
  * Date   : 24.12.2026
  * Purpose: Abstract rule turning an average into a letter grade.
  *          Design pattern: Strategy.
- * Source : Claude-assisted implementation.
  */
 #pragma once
 #include <string>

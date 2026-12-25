@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Abstract base class of graded components.
- * Source : Claude-assisted implementation.
  */
 #pragma once
 #include <string>

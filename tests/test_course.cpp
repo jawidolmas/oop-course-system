@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Test of the Course class rules.
- * Source : Claude-assisted implementation.
  */
 #include "Course.h"
 #include "Student.h"

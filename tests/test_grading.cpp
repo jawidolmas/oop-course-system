@@ -3,7 +3,6 @@
  * Author : Jawid Olmas
  * Date   : 24.12.2026
  * Purpose: Test of the grading policies.
- * Source : Claude-assisted implementation.
  */
 #include "LetterGrading.h"
 #include "PassFailGrading.h"
