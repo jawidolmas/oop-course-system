@@ -9,7 +9,7 @@
 #include "Enrollment.h"
 
 int main() {
-    // Student class is not needed yet, so nullptr is used.
+    // Enrollment is tested alone, so no Student is needed.
     Enrollment e(nullptr, 3);
 
     // Test 1: new scores start at 0
